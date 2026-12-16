@@ -9,8 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Training">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#EFF2F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1424" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F5F9">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -19,10 +18,11 @@
 </head>
 <body>
 <header class="top"><h1 id="title"></h1>
-<button class="icon" data-act="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></header>
+<div class="row" style="gap:4px"><button class="ava" id="ava" data-act="profile" aria-label="Profil"></button><button class="icon" data-act="settings" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></div></header>
 <main id="main"></main>
 <div id="timer" hidden></div>
 <nav class="tabs" aria-label="Bereiche">
+<button data-tab="start"><svg viewBox="0 0 24 24"><path d="M4 11l8-6.500 8 6.500v7.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 18.500zM9.500 20v-6h5v6"/></svg>Start</button>
 <button data-tab="kalender"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5h16M8.5 3.5v4M15.500 3.500v4"/></svg>Kalender</button>
 <button data-tab="training"><svg viewBox="0 0 24 24"><path d="M8 12h8M5.500 7.500v9M8.500 5.500v13M15.500 5.500v13M18.500 7.500v9M3 11v2M21 11v2"/></svg>Training</button>
 <button data-tab="koerper"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="2.800"/><path d="M5.500 20c0-5 2.500-8 6.500-8s6.500 3 6.500 8"/></svg>Körper</button>

@@ -2,7 +2,7 @@
 /* Liest den Apple-Health-Export (Export.zip oder Export.xml) komplett auf dem Gerät aus. */
 const Health=(()=>{
 const Q='HKQuantityTypeIdentifier';
-const T={[Q+'StepCount']:'steps',[Q+'RestingHeartRate']:'rhr',[Q+'BodyMass']:'kg',HKCategoryTypeIdentifierSleepAnalysis:'sleep'};
+const T={[Q+'StepCount']:'steps',[Q+'RestingHeartRate']:'rhr',[Q+'BodyMass']:'kg',[Q+'HeartRateVariabilitySDNN']:'hrv',[Q+'RespiratoryRate']:'rr',HKCategoryTypeIdentifierSleepAnalysis:'sleep'};
 const attr=(l,n)=>{const i=l.indexOf(' '+n+'="');if(i<0)return'';const s=i+n.length+3;return l.slice(s,l.indexOf('"',s))};
 const ms=s=>Date.parse(s.slice(0,10)+'T'+s.slice(11,19)+s.slice(20,23)+':'+s.slice(23,25));
 async function bytes(f,a,b){return new DataView(await f.slice(a,b).arrayBuffer())}
@@ -30,7 +30,7 @@ async function openXml(f){
 }
 async function read(file,since,onProgress){
   const{stream,size}=await openXml(file),rd=stream.getReader(),td=new TextDecoder();
-  const days={},src={steps:{},sleep:{}},weights={},workouts=[];let carry='',seen=0,ok=false,last=0;
+  const days={},src={steps:{},sleep:{}},weights={},workouts=[],mean={hrv:{},rr:{}};let carry='',seen=0,ok=false,last=0;
   const day=d=>days[d]||(days[d]={});
   const add=(k,d,s,v)=>{const a=src[k][d]||(src[k][d]={});a[s]=(a[s]||0)+v};
   const line=l=>{
@@ -42,6 +42,7 @@ async function read(file,since,onProgress){
       if(k==='sleep'){if(!attr(l,'value').includes('Asleep'))return;const e=attr(l,'endDate'),h=(ms(e)-ms(s))/36e5;if(h>0&&h<24)add(k,e.slice(0,10),attr(l,'sourceName'),h);return}
       const v=parseFloat(attr(l,'value'));if(!isFinite(v))return;
       if(k==='steps')add(k,d,attr(l,'sourceName'),v);
+      else if(mean[k]){const a=mean[k][d]||(mean[k][d]=[0,0]);a[0]+=v;a[1]++}
       else if(k==='rhr')day(d).rhr=Math.round(v);
       else{const u=attr(l,'unit');weights[d]=Math.round((u==='lb'?v*.45359237:u==='g'?v/1000:v)*10)/10}
     }else if(l.startsWith('<ActivitySummary ',i)){
@@ -61,6 +62,7 @@ async function read(file,since,onProgress){
     if(done)break;
     if(seen-last>3e6){last=seen;onProgress(Math.min(1,seen/(size||1)));await new Promise(r=>setTimeout(r))}}
   if(!ok)throw Error('Das ist kein Apple-Health-Export. Wähle die Datei Export.zip.');
+  for(const k in mean)for(const d in mean[k]){const[a,n]=mean[k][d];day(d)[k]=Math.round(a/n*10)/10}
   /* iPhone und Watch zählen parallel: pro Tag gilt die Quelle mit dem höheren Wert. */
   for(const k of['steps','sleep'])for(const d in src[k]){const v=Math.max(...Object.values(src[k][d]));day(d)[k]=k==='steps'?Math.round(v):Math.round(v*10)/10}
   return{days,weights,workouts};

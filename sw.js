@@ -1,5 +1,5 @@
 /* Bei jeder Änderung an der App die Versionsnummer erhöhen. */
-const V='training-v1';
+const V='training-v3';
 const F=['./','index.html','style.css','app.js','health.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('training-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
